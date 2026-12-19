@@ -552,8 +552,7 @@ function sakura_scripts()
         }
         $iro_css = $core_lib_basepath . '/css/' . $index . '?' . $sakura_header . '&' . $content_style . '&' . $wave . '&minify&' . IRO_VERSION;
         add_action('wp_head', function() use ($iro_css) {
-            echo '<link rel="preload" href="' .$iro_css. '" as="style" onload="this.onload=null;this.rel=\'stylesheet\'">';
-            echo '<link rel="stylesheet" href="' . $iro_css . '">';
+            echo '<link rel="stylesheet" href="' . esc_url($iro_css) . '">';
         }, 9);
 
     } else {        
