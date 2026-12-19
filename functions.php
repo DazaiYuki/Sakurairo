@@ -692,6 +692,7 @@ add_action( 'customize_save_after', 'update_customize_to_iro_options' );
  * function update
  */
 require get_template_directory() . '/inc/theme-plus.php';
+require get_template_directory() . '/inc/yukicat-image-performance.php';
 require get_template_directory() . '/inc/categories-images.php';
 
 if (!function_exists('akina_comment_format')) {
