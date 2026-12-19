@@ -1,0 +1,189 @@
+--- a/src/page/index.js
++++ b/src/page/index.js
+@@ -263,33 +263,99 @@
+         })
+     }
+ }
++let sakurairoTocResizeBinding = null;
++
+ function throttling(fn, wait, maxTimelong) {
+-    let timeout = null,
+-        startTime = Date.parse(new Date);
+-    return function () {
+-        if (timeout !== null) clearTimeout(timeout);
+-        let curTime = Date.parse(new Date);
+-        if (curTime - startTime >= maxTimelong) {
+-            fn();
+-            startTime = curTime;
+-        } else {
+-            timeout = setTimeout(fn, wait);
+-        }
+-    }
+-}
++  let timeout = null;
++  let startTime = Date.parse(new Date());
++
++  function throttled() {
++    if (timeout !== null) {
++      clearTimeout(timeout);
++    }
++    const curTime = Date.parse(new Date());
++    if (curTime - startTime >= maxTimelong) {
++      fn();
++      startTime = curTime;
++      timeout = null;
++    } else {
++      timeout = setTimeout(function () {
++        timeout = null;
++        fn();
++      }, wait);
++    }
++  }
++
++  throttled.clear = function () {
++    if (timeout !== null) {
++      clearTimeout(timeout);
++      timeout = null;
++    }
++  };
++
++  return throttled;
++}
++
+ function resizeTOC() {
+-    const toc_container = document.querySelector(".toc-container"),
+-        sc = document.querySelector(".site-content")
+-    if (toc_container && sc) {
+-        const resize = () => {
+-            toc_container.style.height = Math.min(sc.getBoundingClientRect()["height"], document.documentElement.offsetHeight - toc_container.offsetTop) + "px";
+-        }
+-        resize()
+-        //TODO:性能
+-        window.addEventListener('resize', debounce(resize), { passive: true })
+-        document.addEventListener('scroll', throttling(resize, 200, 1000))
+-    }
+-}
++  if (sakurairoTocResizeBinding) {
++    window.removeEventListener('resize', sakurairoTocResizeBinding.onResize);
++    document.removeEventListener('scroll', sakurairoTocResizeBinding.onScroll);
++    sakurairoTocResizeBinding.onResize.clear();
++    sakurairoTocResizeBinding.onScroll.clear();
++    sakurairoTocResizeBinding = null;
++  }
++
++  const tocContainer = document.querySelector('.toc-container');
++  const siteContent = document.querySelector('.site-content');
++  if (!tocContainer || !siteContent || !document.querySelector('div.have-toc,div.has-toc')) {
++    return;
++  }
++
++  const updateHeight = function () {
++    if (!document.contains(tocContainer) || !document.contains(siteContent)) {
++      if (sakurairoTocResizeBinding) {
++        window.removeEventListener('resize', sakurairoTocResizeBinding.onResize);
++        document.removeEventListener('scroll', sakurairoTocResizeBinding.onScroll);
++        sakurairoTocResizeBinding.onResize.clear();
++        sakurairoTocResizeBinding.onScroll.clear();
++        sakurairoTocResizeBinding = null;
++      }
++      return;
++    }
++    tocContainer.style.height =
++      Math.min(
++        siteContent.getBoundingClientRect().height,
++        document.documentElement.offsetHeight - tocContainer.offsetTop
++      ) + 'px';
++  };
++
++  const onResize = (function (fn, wait = 166) {
++    let timer;
++    function debounced(...args) {
++      clearTimeout(timer);
++      timer = setTimeout(() => {
++        fn.apply(this, args);
++      }, wait);
++    }
++    debounced.clear = () => {
++      clearTimeout(timer);
++      timer = null;
++    };
++    return debounced;
++  })(updateHeight, 166);
++
++  const onScroll = throttling(updateHeight, 200, 1000);
++
++  updateHeight();
++  window.addEventListener('resize', onResize, { passive: true });
++  document.addEventListener('scroll', onScroll);
++
++  sakurairoTocResizeBinding = {
++    onResize: onResize,
++    onScroll: onScroll
++  };
++}
++
+ function tableOfContentScroll(flag) {
+     let tocContainer = document.getElementsByClassName("toc-container")[0];
+     let hasToc = document.querySelector("div.have-toc") || document.querySelector("div.has-toc");
+--- a/src/page/steam_card.js
++++ b/src/page/steam_card.js
+@@ -79,16 +79,47 @@
+ }
+ 
+ // 监听窗口大小变化，使用防抖
+-function resize_SteamCard (init = false) {
+-    let resizeTimer;
+-    function resizeCard() {
+-        clearTimeout(resizeTimer);
+-        resizeTimer = setTimeout(applySteamProfileStyles, 250);
+-    };
+-    if (init) {
+-        window.addEventListener('resize', resizeCard);
+-    } else {
+-        window.removeEventListener('resize', resizeCard);
++let sakurairoSteamResizeBinding = null;
++
++function resize_SteamCard(init = false) {
++  if (sakurairoSteamResizeBinding) {
++    window.removeEventListener('resize', sakurairoSteamResizeBinding.onResize);
++    sakurairoSteamResizeBinding.clear();
++    sakurairoSteamResizeBinding = null;
++  }
++
++  if (!init || !document.querySelectorAll('.steam-profile').length) {
++    return;
++  }
++
++  let resizeTimer = null;
++
++  function clearTimer() {
++    if (resizeTimer !== null) {
++      clearTimeout(resizeTimer);
++      resizeTimer = null;
+     }
++  }
++
++  function resizeCard() {
++    clearTimer();
++    resizeTimer = setTimeout(function () {
++      resizeTimer = null;
++      if (!document.querySelectorAll('.steam-profile').length) {
++        if (sakurairoSteamResizeBinding) {
++          window.removeEventListener('resize', sakurairoSteamResizeBinding.onResize);
++          sakurairoSteamResizeBinding.clear();
++          sakurairoSteamResizeBinding = null;
++        }
++        return;
++      }
++      applySteamProfileStyles();
++    }, 250);
++  }
++
++  window.addEventListener('resize', resizeCard);
++  sakurairoSteamResizeBinding = {
++    onResize: resizeCard,
++    clear: clearTimer
++  };
+ }
+-    
+\ No newline at end of file
