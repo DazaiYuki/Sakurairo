@@ -58,17 +58,17 @@
 
   .site-header.bg,
   .site-header:hover {
-    border-bottom: 1.5px solid #ffffff;
-    background: rgba(255, 255, 255, 0.8);
-    -webkit-backdrop-filter: saturate(180%) blur(10px);
-    backdrop-filter: saturate(180%) blur(10px);
+    border-bottom: var(--sakurairo-nav-scrolled-border, 1.5px solid #ffffff);
+    background: var(--sakurairo-nav-surface, rgba(255, 255, 255, 0.8));
+    -webkit-backdrop-filter: var(--sakurairo-nav-backdrop-filter, saturate(180%) blur(10px));
+    backdrop-filter: var(--sakurairo-nav-backdrop-filter, saturate(180%) blur(10px));
     -webkit-transition: all .5s ease;
     transition: border-bottom .5s ease, all .5s ease;
   }
 
   body.dark .site-header.bg,
   body.dark .site-header:hover {
-    background: rgba(38, 38, 38, 0.8) !important;
+    background: var(--sakurairo-nav-dark-surface, rgba(38, 38, 38, 0.8)) !important;
     border-bottom: 1.5px solid #7d7d7d30 !important;
   }
 

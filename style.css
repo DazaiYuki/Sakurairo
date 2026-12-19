@@ -531,6 +531,31 @@ blockquote:after {
   background: rgba(255, 255, 255, 0.85);
 }
 
+/* 导航栏表面令牌契约 */
+:root {
+  --sakurairo-nav-surface: rgba(255, 255, 255, 0.8);
+  --sakurairo-nav-backdrop-filter: saturate(180%) blur(10px);
+  --sakurairo-nav-scrolled-border: 1.5px solid #ffffff;
+  --sakurairo-nav-dark-surface: rgba(38, 38, 38, 0.8);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --sakurairo-nav-surface: rgb(255, 255, 255);
+    --sakurairo-nav-backdrop-filter: none;
+    --sakurairo-nav-dark-surface: rgb(38, 38, 38);
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --sakurairo-nav-surface: Canvas;
+    --sakurairo-nav-backdrop-filter: none;
+    --sakurairo-nav-scrolled-border: 1.5px solid CanvasText;
+    --sakurairo-nav-dark-surface: Canvas;
+  }
+}
+
 /* 主容器样式 */
 .site-header {
   position: fixed;
@@ -559,14 +584,14 @@ blockquote:after {
 .nav-search-wrapper,
 .user-menu-wrapper {
   position: relative;
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--sakurairo-nav-surface, rgba(255, 255, 255, 0.8));
   padding: 5px;
   border-radius: 50px;
   height: 45px;
   display: flex;
   align-items: center;
-  -webkit-backdrop-filter: saturate(180%) blur(10px);
-  backdrop-filter: saturate(180%) blur(10px);
+  -webkit-backdrop-filter: var(--sakurairo-nav-backdrop-filter, saturate(180%) blur(10px));
+  backdrop-filter: var(--sakurairo-nav-backdrop-filter, saturate(180%) blur(10px));
   will-change: backdrop-filter;
   border: 1px solid #f7f7f7;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
