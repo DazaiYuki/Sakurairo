@@ -48,3 +48,5 @@
   }
 }
 /*  波浪动画 END  */
+
+@media (prefers-reduced-motion: reduce){#banner_wave_1,#banner_wave_2{animation:none}}
