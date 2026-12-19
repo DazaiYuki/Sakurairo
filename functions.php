@@ -648,11 +648,25 @@ add_action("after_setup_theme",function(){
         add_filter( 'should_load_block_assets_on_demand', '__return_false', 1 );
         add_filter( 'enqueue_empty_block_content_assets', '__return_true' );
 
-        // 全量加载wordpress区块和原生组件样式
-        wp_enqueue_style( 'wp-block-library' );
-        wp_enqueue_style( 'wp-block-library-theme' );
-        wp_enqueue_style( 'wp-block-library-comments' );
-        wp_enqueue_style( 'wp-block-library-widgets' );
+        $is_login = isset( $GLOBALS['pagenow'] ) && $GLOBALS['pagenow'] === 'wp-login.php';
+        if ( ( is_admin() && ! wp_doing_ajax() ) || $is_login ) {
+            // 全量加载wordpress区块和原生组件样式
+            wp_enqueue_style( 'wp-block-library' );
+            wp_enqueue_style( 'wp-block-library-theme' );
+            wp_enqueue_style( 'wp-block-library-comments' );
+            wp_enqueue_style( 'wp-block-library-widgets' );
+        } elseif ( ! wp_doing_ajax() ) {
+            add_action( 'wp_enqueue_scripts', function() {
+                if ( wp_doing_ajax() ) {
+                    return;
+                }
+                // 全量加载wordpress区块和原生组件样式
+                wp_enqueue_style( 'wp-block-library' );
+                wp_enqueue_style( 'wp-block-library-theme' );
+                wp_enqueue_style( 'wp-block-library-comments' );
+                wp_enqueue_style( 'wp-block-library-widgets' );
+            }, 1 );
+        }
     }
 });
 
