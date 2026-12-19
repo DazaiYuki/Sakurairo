@@ -582,7 +582,7 @@ const initArticleTitleBehavior = () => {
         window._searchWrapperState = null;
     }
 
-    if (!_iro.land_at_home) {
+    if (!(window._iro && window._iro.land_at_home)) {
         const searchWrapperState = {
             state: false,
             navElement: null,

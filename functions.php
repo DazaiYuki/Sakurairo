@@ -550,7 +550,9 @@ function sakura_scripts()
     }
 
     if(!is_404()){
-        wp_enqueue_script('app', $core_lib_basepath . '/js/app.js', array('polyfills'), IRO_VERSION, true);
+        $app_mtime = is_file(get_template_directory() . '/js/app.js') ? filemtime(get_template_directory() . '/js/app.js') : false;
+        $app_version = $app_mtime !== false ? IRO_VERSION . '.' . $app_mtime : IRO_VERSION;
+        wp_enqueue_script('app', $core_lib_basepath . '/js/app.js', array('polyfills'), $app_version, true);
         if (!is_home()) {
             //非主页的资源
             wp_enqueue_script('app-page', $core_lib_basepath . '/js/page.js', array('app', 'polyfills'), IRO_VERSION, true);
