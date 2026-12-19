@@ -138,11 +138,14 @@ header('X-Frame-Options: SAMEORIGIN');
     });
 	</script>
     <script src="<?= $core_lib_basepath . '/js/nav.js' ?>" defer></script>
+    <?php if (iro_opt('preload_animation', 'true')) : ?>
+        <noscript><style>#preload{display:none!important}</style></noscript>
+    <?php endif; ?>
 </head>
 
 <body <?php body_class(); ?>>
     <?php if (iro_opt('preload_animation', 'true')) : ?>
-        <div id="preload">
+        <div id="preload" aria-hidden="true">
             <li data-id="3" class="active">
                 <div id="preloader_3"></div>
             </li>

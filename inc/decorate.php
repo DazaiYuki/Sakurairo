@@ -80,6 +80,22 @@ echo iro_opt('site_bg_as_cover',false)? 'background:#0000;':'';
     left: 0;
     background: #ffffff;
     z-index: 999;
+    pointer-events: none;
+    animation: preload_fail_open 0.4s ease 3s forwards;
+}
+
+@keyframes preload_fail_open {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
+@media (scripting: none) {
+    #preload {
+        display: none !important;
+    }
 }
 
 #preload li.active {
@@ -87,10 +103,6 @@ echo iro_opt('site_bg_as_cover',false)? 'background:#0000;':'';
     top: 49%;
     left: 49%;
     list-style: none;
-}
-
-html {
-    overflow-y: hidden;
 }
 
 #preloader_3 {
