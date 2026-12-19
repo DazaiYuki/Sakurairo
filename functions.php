@@ -58,17 +58,47 @@ $shared_lib_basepath = iro_opt('shared_library_basepath') ? get_template_directo
 $core_lib_basepath = iro_opt('core_library_basepath') ? get_template_directory_uri() : (iro_opt('lib_cdn_path', 'https://fastly.jsdelivr.net/gh/mirai-mamori/Sakurairo@') . IRO_VERSION);
 
 // 屏蔽php日志信息
-if (iro_opt('php_notice_filter') != 'inner') {
+(static function () {
+    $hide_display = (defined('WP_DEBUG_DISPLAY') && WP_DEBUG_DISPLAY === false)
+        || iro_opt('php_notice_filter', 'normal') === 'all'
+        || (defined('REST_REQUEST') && REST_REQUEST)
+        || (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST)
+        || (defined('MS_FILES_REQUEST') && MS_FILES_REQUEST)
+        || (defined('WP_INSTALLING') && WP_INSTALLING)
+        || (function_exists('wp_doing_ajax') && wp_doing_ajax())
+        || (function_exists('wp_is_json_request') && wp_is_json_request())
+        || (isset($_GET['rest_route']) && is_string($_GET['rest_route']) && $_GET['rest_route'] !== '');
 
-    if (iro_opt('php_notice_filter','normal') == 'normal') { //仅显示严重错误
-        error_reporting(E_ALL & ~E_DEPRECATED);
-        ini_set('display_errors', '1');
+    if (!$hide_display && isset($_SERVER['REQUEST_URI']) && is_string($_SERVER['REQUEST_URI']) && $_SERVER['REQUEST_URI'] !== '') {
+        $request_path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $rest_prefix = function_exists('rest_get_url_prefix') ? trim((string) rest_get_url_prefix(), '/') : 'wp-json';
+        if (is_string($request_path) && $rest_prefix !== '') {
+            $request_path = '/' . ltrim($request_path, '/');
+            $home_path = function_exists('home_url') ? parse_url(home_url('/'), PHP_URL_PATH) : '';
+            $home_path = is_string($home_path) ? trim($home_path, '/') : '';
+            $relative = null;
+            if ($home_path === '') {
+                $relative = ltrim($request_path, '/');
+            } elseif (stripos($request_path, '/' . $home_path . '/') === 0) {
+                $relative = substr($request_path, strlen($home_path) + 2);
+            }
+            if (is_string($relative)) {
+                if (strpos($relative, 'index.php/') === 0) {
+                    $relative = substr($relative, 10);
+                }
+                $decoded_relative = urldecode($relative);
+                if ($relative === $rest_prefix || strpos($relative, $rest_prefix . '/') === 0
+                    || $decoded_relative === $rest_prefix || strpos($decoded_relative, $rest_prefix . '/') === 0) {
+                    $hide_display = true;
+                }
+            }
+        }
     }
-    if (iro_opt('php_notice_filter') == 'all') { //屏蔽大部分错误
-        error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
+
+    if ($hide_display) {
         ini_set('display_errors', '0');
     }
-}
+})();
 
 //Update-Checker
 
